@@ -1,0 +1,260 @@
+# Claude Auto Dev Configuration
+# 本地 Issue → PR 自动化配置
+
+# 目标仓库（格式：owner/repo）
+repository: "akushonkamen/claude-auto-dev-test"
+
+# Issue 标签配置
+labels:
+  implement: "claude:implement"    # 触发自动实现的标签
+  review: "claude:review"          # 触发代码审查的标签
+
+# 轮询配置
+polling:
+  interval: 300  # 轮询间隔（秒）
+
+# PR 配置
+pr:
+  auto_create: true     # 是否自动创建 PR
+  draft_mode: true      # 创建为 Draft PR（建议开启，等待人工确认）
+  base_branch: "main"   # 目标分支
+
+# Claude Code 配置
+claude:
+  max_turns: 20         # Claude 最大对话轮次
+  model: "auto"         # 模型选择（auto/sonnet/opus）
+
+# 项目工作目录（Claude Code 将在此目录下工作）
+# 留空则使用仓库 clone 后的临时目录
+work_dir: ""
+
+# 测试配置（已废弃，使用 gates.test 替代）
+testing:
+  enabled: false
+  command: ""
+
+# 门禁系统配置
+gates:
+  # 测试门禁
+  test:
+    enabled: true
+    command: "python3 -m pytest tests/ -x -q"
+    fail_action: "block"
+
+  # Lint 检查
+  lint:
+    enabled: true
+    command: "python3 -m pylint app/ --disable=C0116,C0115,C0114,R0903,W0212,R0801 --score=n"
+    fail_action: "block"
+
+  # 类型检查
+  type_check:
+    enabled: true
+    command: "python3 -m mypy app/ --ignore-missing-imports"
+    python_version: "3.9"
+    fail_action: "warn"
+
+  # 格式检查
+  format:
+    enabled: true
+    command: "python3 -m black --check app/ tests/"
+    fail_action: "block"
+
+  # 覆盖率检查
+  coverage:
+    enabled: true
+    command: "python3 -m coverage run -m pytest tests/ -q && python3 -m coverage report"
+    min_coverage: 60.0
+    fail_action: "warn"
+
+  # 安全扫描
+  security:
+    enabled: true
+    command: "python3 -m bandit -r app/ -f json -ll"
+    fail_action: "block"
+
+  # 文件变更范围（防止 AI 过度修改）
+  scope:
+    enabled: true
+    max_files: 20
+    max_lines: 500
+    fail_action: "block"
+
+  # TODO/FIXME 检查（防止 AI 留占位代码）
+  todo:
+    enabled: true
+    patterns: ["TODO", "FIXME", "HACK", "XXX", "PLACEHOLDER"]
+    exclude: ["*.md", "*.txt", "*.yml", "*.yaml"]
+    fail_action: "block"
+
+  # 代码复杂度检查
+  complexity:
+    enabled: true
+    max_complexity: 10
+    fail_action: "warn"
+
+  # 重复代码检查
+  duplication:
+    enabled: true
+    min_lines: 6
+    fail_action: "warn"
+
+  # 死代码检查
+  dead_code:
+    enabled: true
+    fail_action: "warn"
+
+  # 依赖漏洞检查
+  dependencies:
+    enabled: true
+    fail_action: "block"
+
+  # 导入验证（检测新增/修改的 Python 模块是否能正常导入）
+  import_validation:
+    enabled: true
+    fail_action: "block"
+
+  # Commit 规范
+  commit:
+    enabled: true
+    pattern: "^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert): .+"
+    fail_action: "block"
+
+  # PR 规范
+  pr:
+    enabled: true
+    title_pattern: ".+"
+    require_body: true
+    fail_action: "block"
+
+  # ===========================
+  # AI 专用门禁（防止 AI 特有风险）
+  # ===========================
+
+  # 文件权限检查（AI 可能误改系统文件、敏感文件）
+  file_permissions:
+    enabled: true
+    blocked_patterns:
+      - ".git/"
+      - "__pycache__/"
+      - "node_modules/"
+      - ".env"
+      - "*.pem"
+      - "*.key"
+      - "/etc/"
+      - "/usr/bin/"
+      - "/var/"
+      - "package-lock.json"
+      - "poetry.lock"
+      - ".DS_Store"
+      - "Thumbs.db"
+      - "*.swp"
+      - "*.swo"
+    fail_action: "block"
+
+  # 调试代码检查（AI 常留 print/console.log/debugger）
+  debug_code:
+    enabled: true
+    patterns:
+      - "\\bprint\\s*\\("
+      - "\\bconsole\\.log\\s*\\("
+      - "\\bdebugger\\b"
+      - "\\bbreakpoint\\s*\\("
+      - "\\bimport\\s+pdb\\b"
+      - "\\bimport\\s+ipdb\\b"
+      - "\\bprintf\\s*\\("
+      - "\\bSystem\\.out\\.print"
+      - "\\blog\\.debug\\s*\\("
+    exclude:
+      - "test_"
+      - "_test."
+      - "spec_"
+      - "_spec."
+    fail_action: "block"
+
+  # 硬编码检查（AI 可能硬编码密钥、URL、路径）
+  hardcoding:
+    enabled: true
+    suspicious_patterns:
+      - "password\\s*=\\s*[\"']+[\"']"
+      - "api_key\\s*=\\s*[\"']+[\"']"
+      - "secret\\s*=\\s*[\"']+[\"']"
+      - "token\\s*=\\s*[\"']+[\"']"
+      - "http://127\\.0\\.0\\.1"
+      - "http://localhost"
+      - "/tmp/"
+      - "AKIA[0-9A-Z]{16}"
+    fail_action: "block"
+
+  # 核心文件保护（防止 AI 随意修改核心逻辑文件）
+  core_files:
+    enabled: true
+    protected_files:
+      - "__init__.py"
+      - "models.py"
+      - "schema.sql"
+      - "config.py"
+      - "database.py"
+      - "auth.py"
+      - "settings.py"
+      - "middleware.py"
+      - "migrations/"
+      - "schema.prisma"
+    fail_action: "warn"
+
+  # 文档更新检查（检测功能变更是否伴随文档更新）
+  documentation:
+    enabled: true
+    doc_files:
+      - "README.md"
+      - "CHANGELOG.md"
+      - "docs/"
+    fail_action: "warn"
+
+  # 异常处理检查（检测过于宽泛的异常捕获）
+  exception_handling:
+    enabled: true
+    broad_patterns:
+      - "except\\s*:"
+      - "except\\s+Exception\\s*:"
+      - "except\\s+BaseException\\s*:"
+      - "catch\\s*\\(\\s*\\)"
+      - "catch\\s*\\(\\s*Error\\s*\\)"
+    fail_action: "warn"
+
+  # 性能回归检查（检测过度嵌套和潜在性能问题）
+  performance:
+    enabled: true
+    nesting_threshold: 5
+    fail_action: "warn"
+
+  # 变量命名检查（检测 AI 生成的不规范命名）
+  naming:
+    enabled: true
+    bad_names:
+      - "\\bvar\\d+\\b"
+      - "\\btemp\\d+\\b"
+      - "\\btmp\\d+\\b"
+      - "\\bobj\\d+\\b"
+      - "\\bitem\\d+\\b"
+      - "\\bval\\d+\\b"
+      - "\\bparam\\d+\\b"
+      - "\\barg\\d+\\b"
+      - "\\bflag\\d+\\b"
+      - "\\bfoo\\b"
+      - "\\bbar\\b"
+      - "\\bbaz\\b"
+    fail_action: "warn"
+
+  # 增量覆盖率检查（检测新增代码的测试覆盖率）
+  coverage_delta:
+    enabled: true
+    min_delta_coverage: 80.0
+    fail_action: "block"
+
+  # 模型一致性检查（记录和比较 AI 生成的代码）
+  model_consistency:
+    enabled: true
+    history_dir: ".claude/model_history"
+    max_diff_ratio: 0.5
+    fail_action: "warn"

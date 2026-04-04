@@ -1,0 +1,22 @@
+# Target repos (managed separately)
+repos/
+
+# Reference projects
+plane/
+
+# State & runtime
+state.json
+.omc/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
