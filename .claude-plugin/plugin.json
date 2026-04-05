@@ -1,0 +1,17 @@
+{
+  "name": "claude-auto-gates",
+  "version": "1.0.0",
+  "description": "Quality gates system for AI-assisted development - auto-detect, setup, and validate 25 quality checks",
+  "author": {
+    "name": "claude-auto-dev"
+  },
+  "keywords": [
+    "gates",
+    "quality",
+    "lint",
+    "security",
+    "ci",
+    "ai-safety"
+  ],
+  "skills": "./skills/"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-auto-gates-marketplace",
+  "description": "Quality gates system for AI-assisted development - 25 built-in checks for testing, linting, security, and AI-specific risks",
+  "owner": {
+    "name": "claude-auto-dev"
+  },
+  "plugins": [
+    {
+      "name": "claude-auto-gates",
+      "description": "25 quality gates for AI-assisted development. Auto-detects project type, configures relevant checks (test, lint, security, debug code, hardcoded secrets, naming, etc.) and validates setup.",
+      "version": "1.0.0",
+      "author": {
+        "name": "claude-auto-dev"
+      },
+      "source": "./",
+      "category": "quality",
+      "tags": [
+        "gates",
+        "quality",
+        "lint",
+        "security",
+        "ci",
+        "code-review",
+        "ai-safety"
+      ]
+    }
+  ],
+  "version": "1.0.0"
+}

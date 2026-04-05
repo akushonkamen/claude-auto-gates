@@ -1,0 +1,206 @@
+# Quality Gates Default Configuration
+# Customize for your project: enable command-based gates with correct commands
+
+gates:
+  # ===========================
+  # Command-based Gates (disabled by default - enable with correct commands)
+  # ===========================
+
+  test:
+    enabled: false
+    command: ""
+    fail_action: "block"
+
+  lint:
+    enabled: false
+    command: ""
+    fail_action: "block"
+
+  type_check:
+    enabled: false
+    command: ""
+    python_version: ""
+    fail_action: "warn"
+
+  format:
+    enabled: false
+    command: ""
+    fail_action: "block"
+
+  coverage:
+    enabled: false
+    command: ""
+    min_coverage: 60.0
+    fail_action: "warn"
+
+  security:
+    enabled: false
+    command: ""
+    fail_action: "block"
+
+  complexity:
+    enabled: false
+    max_complexity: 10
+    fail_action: "warn"
+
+  duplication:
+    enabled: false
+    min_lines: 6
+    fail_action: "warn"
+
+  dead_code:
+    enabled: false
+    fail_action: "warn"
+
+  dependencies:
+    enabled: false
+    fail_action: "block"
+
+  import_validation:
+    enabled: false
+    fail_action: "block"
+
+  coverage_delta:
+    enabled: false
+    min_delta_coverage: 80.0
+    fail_action: "block"
+
+  model_consistency:
+    enabled: false
+    history_dir: ".claude/model_history"
+    max_diff_ratio: 0.5
+    fail_action: "warn"
+
+  # ===========================
+  # Static Analysis Gates (enabled by default - no command needed)
+  # ===========================
+
+  scope:
+    enabled: true
+    max_files: 20
+    max_lines: 500
+    fail_action: "block"
+
+  todo:
+    enabled: true
+    patterns: ["TODO", "FIXME", "HACK", "XXX", "PLACEHOLDER"]
+    exclude: ["*.md", "*.txt", "*.yml", "*.yaml"]
+    fail_action: "block"
+
+  file_permissions:
+    enabled: true
+    blocked_patterns:
+      - ".git/"
+      - "__pycache__/"
+      - "node_modules/"
+      - ".env"
+      - "*.pem"
+      - "*.key"
+      - "/etc/"
+      - "/usr/bin/"
+      - "/var/"
+      - "package-lock.json"
+      - "poetry.lock"
+      - ".DS_Store"
+      - "Thumbs.db"
+      - "*.swp"
+      - "*.swo"
+    fail_action: "block"
+
+  debug_code:
+    enabled: true
+    patterns:
+      - "\\bprint\\s*\\("
+      - "\\bconsole\\.log\\s*\\("
+      - "\\bdebugger\\b"
+      - "\\bbreakpoint\\s*\\("
+      - "\\bimport\\s+pdb\\b"
+      - "\\bimport\\s+ipdb\\b"
+      - "\\bprintf\\s*\\("
+      - "\\bSystem\\.out\\.print"
+      - "\\blog\\.debug\\s*\\("
+    exclude:
+      - "test_"
+      - "_test."
+      - "spec_"
+      - "_spec."
+    fail_action: "block"
+
+  hardcoding:
+    enabled: true
+    suspicious_patterns:
+      - "password\\s*=\\s*[\"']+[\"']"
+      - "api_key\\s*=\\s*[\"']+[\"']"
+      - "secret\\s*=\\s*[\"']+[\"']"
+      - "token\\s*=\\s*[\"']+[\"']"
+      - "http://127\\.0\\.0\\.1"
+      - "http://localhost"
+      - "/tmp/"
+      - "AKIA[0-9A-Z]{16}"
+    fail_action: "block"
+
+  core_files:
+    enabled: true
+    protected_files:
+      - "__init__.py"
+      - "models.py"
+      - "schema.sql"
+      - "config.py"
+      - "database.py"
+      - "auth.py"
+      - "settings.py"
+      - "middleware.py"
+      - "migrations/"
+      - "schema.prisma"
+    fail_action: "warn"
+
+  documentation:
+    enabled: true
+    doc_files:
+      - "README.md"
+      - "CHANGELOG.md"
+      - "docs/"
+    fail_action: "warn"
+
+  exception_handling:
+    enabled: true
+    broad_patterns:
+      - "except\\s*:"
+      - "except\\s+Exception\\s*:"
+      - "except\\s+BaseException\\s*:"
+      - "catch\\s*\\(\\s*\\)"
+      - "catch\\s*\\(\\s*Error\\s*\\)"
+    fail_action: "warn"
+
+  performance:
+    enabled: true
+    nesting_threshold: 5
+    fail_action: "warn"
+
+  naming:
+    enabled: true
+    bad_names:
+      - "\\bvar\\d+\\b"
+      - "\\btemp\\d+\\b"
+      - "\\btmp\\d+\\b"
+      - "\\bobj\\d+\\b"
+      - "\\bitem\\d+\\b"
+      - "\\bval\\d+\\b"
+      - "\\bparam\\d+\\b"
+      - "\\barg\\d+\\b"
+      - "\\bflag\\d+\\b"
+      - "\\bfoo\\b"
+      - "\\bbar\\b"
+      - "\\bbaz\\b"
+    fail_action: "warn"
+
+  commit:
+    enabled: true
+    pattern: "^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert): .+"
+    fail_action: "block"
+
+  pr:
+    enabled: true
+    title_pattern: ".+"
+    require_body: true
+    fail_action: "block"
